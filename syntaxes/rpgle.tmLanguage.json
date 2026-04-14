@@ -1,0 +1,51 @@
+{
+  "name": "RPGLE",
+  "scopeName": "source.rpgle",
+  "fileTypes": ["rpgle", "sqlrpgle", "rpgleinc", "RPGLE", "SQLRPGLE"],
+  "patterns": [
+    {
+      "name": "comment.block.rpgle",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "applyEndPatternLast": true
+    },
+    {
+      "name": "comment.line.rpgle",
+      "match": "^(?:\\s*\\*(?:\\s|\\*).*|//.*)$"
+    },
+    {
+      "name": "keyword.control.rpgle",
+      "match": "\\b(IF|ELSE|ELSEIF|ENDIF|DOW|DOU|ENDDO|SELECT|WHEN|OTHER|ENDSL|DOWHILE|DOUING|MONITOR|ONERROR|ENDMON|FOR|ENDFOR|DOU|ENDDO)\\b",
+      "caseInsensitive": true
+    },
+    {
+      "name": "keyword.declaration.rpgle",
+      "match": "\\b(DCL|DCL-PI|DCL-PR|DCL-PROC|END-PROC|END-PI|END-PR|DCL-S|DCL-C|DCL-DS|END-DS|DCL-PR|DCL-PI|PROC|BEGSR|ENDSR|CALL|CALLP|RETURN|EXSR|GOTO|LEAVE|ITER|LEAVESR|ITERSR)\\b",
+      "caseInsensitive": true
+    },
+    {
+      "name": "keyword.operator.rpgle",
+      "match": "\\b(EQ|NE|LT|GT|LE|GE|AND|OR|NOT)\\b",
+      "caseInsensitive": true
+    },
+    {
+      "name": "constant.language.rpgle",
+      "match": "\\b(\\*ON|\\*OFF|\\*NULL|\\*ZERO|\\*BLANKS|\\*HIVAL|\\*LOVAL|\\*START|\\*END|\\*SIZE|\\*NEG|\\*POS|\\*YES|\\*NO)\\b",
+      "caseInsensitive": true
+    },
+    {
+      "name": "string.quoted.rpgle",
+      "begin": "'",
+      "end": "'"
+    },
+    {
+      "name": "variable.other.rpgle",
+      "match": "%\\w+\\("
+    },
+    {
+      "name": "support.function.rpgle",
+      "match": "\\b(%ADDR|%SUBST|%TRIM|%CHAR|%DATE|%TIME|%ELEM|%LEN|%LOOKUP|%SCAN|%REPLACE|%TRIML|%TRIMR|%INT|%UNS)\\b",
+      "caseInsensitive": true
+    }
+  ]
+}

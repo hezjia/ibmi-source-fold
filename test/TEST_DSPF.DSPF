@@ -1,0 +1,62 @@
+      *====================================================================
+      *  TESTDSPF.DSPF
+      *  Comprehensive test file for DDS code folding
+      *====================================================================
+     A*%%EC
+     A* ==================================================================
+     A*  COMMENT BLOCK TEST
+     A*  This is a comment block
+     A*  That spans multiple lines
+     A* ==================================================================
+     A*
+     A* Another comment line
+     A* ==================================================================
+
+     A          R SCREEN01
+     A*                                  1   2   3   4   5   6   7   8
+     A                                  12345678901234567890123456789012
+     A                                      USER INTERFACE
+     A                                  1  3
+     A            WDWRITER              2  5  5
+     A            WDBCOLOR(*BLUE)
+     A                                  3  7
+     A            HEADER1     17A O  1 11
+     A            WDWWIDTH(80)
+     A            WDWWINCOL(*YES)
+     A                                  5  9
+     A            LBL001     10A         1  2 'File Name:'
+     A            FILEPATH   50A   I  1 14
+     A                                  6 11
+     A            LBL002     10A         2  2 'Options:'
+     A            OPTIONS    10A   I  2 14
+     A                                  7 13
+     A            LBL003     10A         3  2 'Status:'
+     A            STATUS    20A   O  3 14
+     A                                  8 15
+     A            BTN001     10A  2 19  1  2 CF03
+     A            BTN002     10A  2 19  1 14 CF04
+     A            BTN003     10A  2 19  1 26 CF05
+     A                                  9 17
+     A            MSGLINE    50A   O 24  1
+     A            MSGKEY
+
+     A          R SCRNDETAIL
+     A* Record format for detail display
+     A* With additional comments
+     A                                  2  1
+     A            DET001     10A   O  1  2
+     A            DET002     20A   O  1 14
+     A            DET003     10A   O  1 36
+     A                                  3  3
+     A            MORE01     15A   O  2  5
+     A            MORE02     25A   O  2 22
+
+     A          K DETF001
+     A* Key fields for subfile
+     A            KEY001     10A
+     A            KEY002     10A
+
+     A          K DETF002
+     A            KEY003     10A
+     A            KEY004     10A
+     A            KEY005     10A

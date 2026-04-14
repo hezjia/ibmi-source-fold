@@ -1,0 +1,109 @@
+{
+  "name": "CLLE",
+  "scopeName": "source.clle",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#commands"
+    },
+    {
+      "include": "#variables"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.asterisk.clle",
+          "match": "^\\s*\\*.*$"
+        },
+        {
+          "name": "comment.line.double-slash.clle",
+          "match": "^\\s*//.*$"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.clle",
+          "match": "\\b(PGM|DCL|END|DCLPRC|ENDPGM|ENDDCL|DCLF|ENDDCLF|CHGVAR|IF|THEN|ELSE|ENDIF|SELECT|WHEN|OTHER|ENDSELECT|DO|ENDDO|GOTO|LABEL|MONMSG|CALL|CALLPRC|SNDPGMMSG|RTVMSG|RETURN)\\b"
+        }
+      ]
+    },
+    "commands": {
+      "patterns": [
+        {
+          "name": "support.function.clle",
+          "match": "\\b(OVRDBF|DLTOVR|ADDLFM|RMVLFM|CRTPF|DLTF|CRTLF|DLTLF|CRTSRCPF|RMVSRCF|STRPDM|WRKOBJ|WRKMBRPDM|EDTF|STRSQL|RUNSQL|RUNQRY|ADDENVVAR|RMVENVVAR|CHGDTAARA|RTVDTAARA|MONITOR|ENDMON|SUBMIT)\\b"
+        }
+      ]
+    },
+    "variables": {
+      "patterns": [
+        {
+          "name": "variable.parameter.clle",
+          "match": "&[A-Za-z][A-Za-z0-9_]*"
+        },
+        {
+          "name": "constant.numeric.clle",
+          "match": "\\b[0-9]+(\\.[0-9]+)?\\b"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.clle",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.apostrophe.clle",
+              "match": "''"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.clle",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.quote.clle",
+              "match": "\"\""
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.decimal.clle",
+          "match": "\\b-?(?:[0-9]+\\.)?[0-9]+\\b"
+        },
+        {
+          "name": "constant.numeric.hexadecimal.clle",
+          "match": "\\b0[xX][0-9a-fA-F]+\\b"
+        }
+      ]
+    }
+  },
+  "fileTypes": [
+    ".clle",
+    ".cl",
+    ".clp"
+  ]
+}

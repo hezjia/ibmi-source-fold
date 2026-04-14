@@ -1,0 +1,45 @@
+{
+  "name": "DDS",
+  "scopeName": "source.dds",
+  "fileTypes": ["dspf", "prtf", "pf", "lf", "dds"],
+  "patterns": [
+    {
+      "name": "comment.line.dds",
+      "begin": "^\\*(?=.)",
+      "end": "$"
+    },
+    {
+      "name": "entity.name.record.dds",
+      "begin": "^\\s{5}R\\s+\\w+",
+      "end": "^\\s{5}R\\s+\\w+|$"
+    },
+    {
+      "name": "entity.name.record.dds",
+      "begin": "^\\s{5}\\w+\\s+R\\s+",
+      "end": "^\\s{5}R\\s+|^\\s{5}\\w+\\s+R\\s+|$"
+    },
+    {
+      "name": "entity.name.key.dds",
+      "begin": "^\\s{5}K\\s+",
+      "end": "\\d+$"
+    },
+    {
+      "name": "keyword.control.dds",
+      "match": "\\b(R|K|REF|PF|LF|DSPF|PRTF|txt|color|roll|enter|help|func|key|usropn|commit|dfu|edtmsg|edtwdw|sysnam|text|alias|cpic|ccsid|dtaara|reffld|refidf|range|values|comp|check|rlen|rplfmt)\\b"
+    },
+    {
+      "name": "constant.language.dds",
+      "match": "\\b(YES|NO|*YES|*NO|*blanks|*zero|*curdir|*descend|*南山|color|Display|Protect|Hidden|High|Intensity|Low|Reverse|Underline|Blink|Secured|Non_ca|Modifiable|Ret_Cur|Accepter|Skip|Right|Left|Char|Attr|Color|Data|Date|Time|TimeStamp|Zoned|Packed|Binary|Float|Graphic|Vargraph|Varunicode|Indicator|Null|Omit)\\b"
+    },
+    {
+      "name": "string.quoted.dds",
+      "begin": "'",
+      "end": "'"
+    },
+    {
+      "name": "comment.line.dds",
+      "begin": "/\\*",
+      "end": "\\*/"
+    }
+  ]
+}

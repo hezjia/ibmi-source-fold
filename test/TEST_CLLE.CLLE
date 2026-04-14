@@ -1,0 +1,70 @@
+/* ================================================================== */
+/*  TEST CLLE.CLL                                                       */
+/*  Comprehensive test file for CLLE code folding                      */
+/* ================================================================== */
+
+/* Comment Block Test - Start
+ * This is a multi-line comment
+ * that should fold together
+ * End of comment block */
+
+/* Another Comment Block
+   With various indentations */
+             PGM        PARM(&INPUT &OUTPUT)
+
+/* Variable Declarations - Start */
+             DCL        VAR(&INPUT) TYPE(*CHAR) LEN(255)
+             DCL        VAR(&OUTPUT) TYPE(*CHAR) LEN(255)
+             DCL        VAR(&COUNTER) TYPE(*DEC) LEN(10 0)
+             DCL        VAR(&FLAG) TYPE(*CHAR) LEN(1)
+             DCL        VAR(&MSG) TYPE(*CHAR) LEN(100)
+/* Variable Declarations - End */
+
+/* IF Block Test - Start */
+             IF         COND(&FLAG *EQ 'Y') THEN(DO)
+               SNDPGMMSG  MSG('Flag is Y')
+               CHGVAR     VAR(&COUNTER) VALUE(&COUNTER + 1)
+             ENDDO
+/* IF Block Test - End */
+
+/* Nested IF Test - Start */
+             IF         COND(&COUNTER > 0) THEN(DO)
+               IF         COND(&FLAG *EQ 'Y') THEN(DO)
+                 CHGVAR     VAR(&MSG) VALUE('Counter positive and flag Y')
+               ENDDO
+               ELSE(DO)
+                 CHGVAR     VAR(&MSG) VALUE('Counter positive but flag not Y')
+               ENDDO
+             ELSE(DO)
+               CHGVAR     VAR(&MSG) VALUE('Counter is zero or negative')
+             ENDDO
+/* Nested IF Test - End */
+
+/* SELECT Block Test - Start */
+             SELECT
+               WHEN      (&FLAG = 'A') THEN(DO)
+                 CHGVAR     VAR(&MSG) VALUE('Option A')
+               ENDDO
+               WHEN      (&FLAG = 'B') THEN(DO)
+                 CHGVAR     VAR(&MSG) VALUE('Option B')
+               ENDDO
+               WHEN      (&FLAG = 'C') THEN(DO)
+                 CHGVAR     VAR(&MSG) VALUE('Option C')
+               ENDDO
+               OTHER
+                 CHGVAR     VAR(&MSG) VALUE('Unknown option')
+             ENDSELECT
+/* SELECT Block Test - End */
+
+/* DO Loop Test - Start */
+             DO         UNTIL(&COUNTER = 0)
+               CHGVAR     VAR(&COUNTER) VALUE(&COUNTER - 1)
+             ENDDO
+/* DO Loop Test - End */
+
+/* Label Test */
+Label1:
+             SNDPGMMSG  MSG('At Label1')
+
+/* End */
+             ENDPGM

@@ -9,37 +9,42 @@ export class ClleFoldingProvider implements vscode.FoldingRangeProvider {
     const foldingRanges: vscode.FoldingRange[] = [];
     const lines = document.lineCount;
 
-    const config = vscode.workspace.getConfiguration('ibmiSourceFold');
-    const enableCommentFolding = config.get<boolean>('enableCommentFolding', true);
-    const enableProcedureFolding = config.get<boolean>('enableProcedureFolding', true);
-    const enableIfGroupFolding = config.get<boolean>('enableIfGroupFolding', false);
+  const config = vscode.workspace.getConfiguration('ibmiSourceFold');
+  const enableCommentFolding = config.get<boolean>('enableCommentFolding', true);
+  const enableProcedureFolding = config.get<boolean>('enableProcedureFolding', true);
+  const enableIfGroupFolding = config.get<boolean>('enableIfGroupFolding', true);
 
     for (let i = 0; i < lines; i++) {
       const line = document.lineAt(i);
       const text = line.text;
       const trimmedText = text.trim();
 
-      if (enableCommentFolding && this.isCommentBlockStart(trimmedText)) {
-        const endLine = this.findCommentBlockEnd(document, i, lines);
-        if (endLine > i) {
-          foldingRanges.push(new vscode.FoldingRange(i, endLine, vscode.FoldingRangeKind.Comment));
-          i = endLine;
-        }
-      }
+      // Disable comment block folding to avoid interfering with block detection
+      // if (enableCommentFolding && this.isCommentBlockStart(trimmedText)) {
+      //   console.log(`Line ${i}: Comment block start detected: ${trimmedText.substring(0, 50)}`);
+      //   const endLine = this.findCommentBlockEnd(document, i, lines);
+      //   if (endLine > i) {
+      //     foldingRanges.push(new vscode.FoldingRange(i, endLine, vscode.FoldingRangeKind.Comment));
+      //     i = endLine;
+      //     continue;
+      //   }
+      // }
 
-      if (enableProcedureFolding && this.isProcedureStart(trimmedText)) {
-        const endLine = this.findProcedureEnd(document, i, lines);
-        if (endLine > i) {
-          foldingRanges.push(new vscode.FoldingRange(i, endLine, vscode.FoldingRangeKind.Region));
-          i = endLine;
-        }
-      }
+      // Disable procedure folding to allow nested blocks (IF, SELECT, DO) to be detected
+      // if (enableProcedureFolding && this.isProcedureStart(trimmedText)) {
+      //   console.log(`Line ${i}: Procedure start detected: ${trimmedText.substring(0, 50)}`);
+      //   const endLine = this.findProcedureEnd(document, i, lines);
+      //   if (endLine > i) {
+      //     foldingRanges.push(new vscode.FoldingRange(i, endLine, vscode.FoldingRangeKind.Region));
+      //     i = endLine;
+      //     continue;
+      //   }
+      // }
 
       if (enableIfGroupFolding && this.isIfStart(trimmedText)) {
         const endLine = this.findIfEnd(document, i, lines);
         if (endLine > i) {
           foldingRanges.push(new vscode.FoldingRange(i, endLine, vscode.FoldingRangeKind.Region));
-          i = endLine;
         }
       }
 
@@ -47,15 +52,31 @@ export class ClleFoldingProvider implements vscode.FoldingRangeProvider {
         const endLine = this.findSelectEnd(document, i, lines);
         if (endLine > i) {
           foldingRanges.push(new vscode.FoldingRange(i, endLine, vscode.FoldingRangeKind.Region));
-          i = endLine;
         }
       }
 
-      if (this.isDclGroupStart(trimmedText)) {
-        const endLine = this.findDclGroupEnd(document, i, lines);
+      if (this.isElseDoStart(trimmedText)) {
+        const endLine = this.findDoEnd(document, i, lines);
         if (endLine > i) {
           foldingRanges.push(new vscode.FoldingRange(i, endLine, vscode.FoldingRangeKind.Region));
-          i = endLine;
+        }
+      }
+
+      // Disable DCL group folding to avoid interfering with block detection
+      // if (this.isDclGroupStart(trimmedText)) {
+      //   console.log(`Line ${i}: DCL group start detected: ${trimmedText.substring(0, 50)}`);
+      //   const endLine = this.findDclGroupEnd(document, i, lines);
+      //   if (endLine > i) {
+      //     foldingRanges.push(new vscode.FoldingRange(i, endLine, vscode.FoldingRangeKind.Region));
+      //     i = endLine;
+      //     continue;
+      //   }
+      // }
+
+      if (this.isDoStart(trimmedText)) {
+        const endLine = this.findDoEnd(document, i, lines);
+        if (endLine > i) {
+          foldingRanges.push(new vscode.FoldingRange(i, endLine, vscode.FoldingRangeKind.Region));
         }
       }
     }
@@ -64,16 +85,38 @@ export class ClleFoldingProvider implements vscode.FoldingRangeProvider {
   }
 
   private isCommentBlockStart(text: string): boolean {
-    return text.startsWith('/*');
+    return text.startsWith('/*') || 
+           (text.startsWith('*') && !text.startsWith('*=') && !text.startsWith('**'));
   }
 
   private findCommentBlockEnd(document: vscode.TextDocument, startLine: number, lines: number): number {
-    for (let i = startLine + 1; i < lines; i++) {
-      const line = document.lineAt(i).text.trim();
-      if (line.includes('*/')) {
-        return i;
+    const firstLine = document.lineAt(startLine).text.trim();
+    
+    // Block comment /* ... */
+    if (firstLine.startsWith('/*')) {
+      for (let i = startLine + 1; i < lines; i++) {
+        const line = document.lineAt(i).text.trim();
+        if (line.includes('*/')) {
+          return i;
+        }
       }
+      return lines - 1;
     }
+    
+    // Line comment with * (continuing comment block)
+    for (let i = startLine + 1; i < lines; i++) {
+      const line = document.lineAt(i).text;
+      const trimmed = line.trim();
+      
+      // Continue if it's a comment line
+      if (trimmed.startsWith('*') && !trimmed.startsWith('*=') && !trimmed.startsWith('**')) {
+        continue;
+      }
+      
+      // Stop at non-comment line or blank line
+      return i - 1;
+    }
+    
     return lines - 1;
   }
 
@@ -90,10 +133,12 @@ export class ClleFoldingProvider implements vscode.FoldingRangeProvider {
     for (let i = startLine + 1; i < lines; i++) {
       const line = document.lineAt(i).text.trim().toUpperCase();
       
+      // Track nested PGM blocks
       if (line.startsWith('PGM') && i > startLine) {
         depth++;
       }
       
+      // Only ENDPGM or ENDP ends the procedure
       if (line.startsWith('ENDPGM') || line.startsWith('ENDP')) {
         depth--;
         if (depth === 0) {
@@ -102,46 +147,101 @@ export class ClleFoldingProvider implements vscode.FoldingRangeProvider {
       }
     }
     
+    // If no ENDPGM found, return the last line
     return lines - 1;
   }
 
   private isIfStart(text: string): boolean {
     const upper = text.toUpperCase();
-    return upper.startsWith('IF') && 
-           !upper.startsWith('IFC') &&
-           (upper.includes('( COND') || upper.includes('(&') || upper.match(/^IF\s/i) !== null);
+    // Remove leading numbers/spaces to find actual keyword
+    const keywordText = upper.replace(/^\d*\s*/, '');
+    return keywordText.startsWith('IF') &&
+           !keywordText.startsWith('IFC') &&
+           !keywordText.startsWith('/*') &&
+           !keywordText.startsWith('*') &&
+           (keywordText.includes('( COND') || keywordText.includes('(COND') || keywordText.includes('(&') || keywordText.match(/^IF\s/i) !== null);
   }
 
   private findIfEnd(document: vscode.TextDocument, startLine: number, lines: number): number {
     let ifDepth = 1;
-    
+    let doDepth = 0;
+    // Track hasElse and endDoCount for each IF level
+    const ifInfo = new Array<number>(lines + 1).fill(0); // 0 = no ELSE, 1 = has ELSE
+    const endDoCounts = new Array<number>(lines + 1).fill(0);
+    // Track maximum IF depth seen so far
+    let maxIfDepth = 1;
+
     for (let i = startLine + 1; i < lines; i++) {
       const line = document.lineAt(i).text.trim().toUpperCase();
-      
-      if (line.match(/^IF\s/i) || line.includes('( COND')) {
+      const keywordText = line.replace(/^\d*\s*/, '');
+
+      // Track nested IF blocks
+      if (keywordText.match(/^IF\s/i) || keywordText.includes('( COND') || keywordText.includes('(COND')) {
         ifDepth++;
+        maxIfDepth = Math.max(maxIfDepth, ifDepth);
       }
-      
-      if (line.match(/^(ENDIF|ENDDO|CNSTENDIF)\s*/i)) {
+
+      // Check for ELSE - belongs to the most recent IF that hasn't found ELSE yet
+      if (keywordText.includes('ELSE(DO)')) {
+        // Find the most recent IF that started but hasn't found ELSE yet
+        // Search from maxIfDepth down to 1
+        for (let d = maxIfDepth; d >= 1; d--) {
+          if (ifInfo[d] === 0) {
+            ifInfo[d] = 1; // Mark this IF level as having ELSE
+            break;
+          }
+        }
+      }
+
+      // Track independent DO loops (not part of IF...THEN(DO) or ELSE(DO))
+      if (keywordText.match(/^DO\s/i) && !keywordText.includes('THEN(DO)') && !keywordText.includes('ELSE(DO)')) {
+        doDepth++;
+      }
+
+      // ENDDO could close either an IF block or a DO loop
+      if (keywordText.startsWith('ENDDO') || keywordText.startsWith('END DO')) {
+        if (doDepth > 0) {
+          doDepth--; // Close an independent DO loop
+        } else {
+          // At current IF level
+          endDoCounts[ifDepth]++;
+          const hasElse = ifInfo[ifDepth] === 1;
+          const endDoCount = endDoCounts[ifDepth];
+
+          // If no ELSE, first ENDDO closes the IF completely
+          // If has ELSE, second ENDDO closes the IF completely
+          if ((!hasElse && endDoCount === 1) || (hasElse && endDoCount === 2)) {
+            ifDepth--;
+            if (ifDepth === 0) {
+              return i;
+            }
+          }
+        }
+      }
+
+      // Traditional ENDIF (uncommon in CLLE but possible)
+      if (keywordText.match(/^(ENDIF|CNSTENDIF)\s*/i)) {
         ifDepth--;
         if (ifDepth === 0) {
           return i;
         }
       }
     }
-    
+
     return lines - 1;
   }
 
   private isSelectStart(text: string): boolean {
     const upper = text.toUpperCase();
-    return upper.startsWith('SELECT');
+    const keywordText = upper.replace(/^\d*\s*/, '');
+    return keywordText.startsWith('SELECT') && !keywordText.startsWith('/*') && !keywordText.startsWith('*');
   }
 
   private findSelectEnd(document: vscode.TextDocument, startLine: number, lines: number): number {
     for (let i = startLine + 1; i < lines; i++) {
       const line = document.lineAt(i).text.trim().toUpperCase();
-      if (line.startsWith('ENDSELECT')) {
+      const keywordText = line.replace(/^\d*\s*/, '');
+      if (keywordText.startsWith('ENDSELECT')) {
         return i;
       }
     }
@@ -159,26 +259,56 @@ export class ClleFoldingProvider implements vscode.FoldingRangeProvider {
   }
 
   private findDclGroupEnd(document: vscode.TextDocument, startLine: number, lines: number): number {
+    let consecutiveDclCount = 0;
+    let lastDclLine = startLine;
+    
     for (let i = startLine + 1; i < lines; i++) {
       const line = document.lineAt(i).text.trim().toUpperCase();
       
-      if (line.startsWith('DCL') && !line.startsWith('DCL-S')) {
-        const nextLine = document.lineAt(i + 1);
-        if (nextLine && nextLine.text.trim().toUpperCase().startsWith('END')) {
-          continue;
-        }
-        return i - 1;
-      }
-      
-      if (line.startsWith('CHGVAR') || 
-          line.startsWith('IF') || 
-          line.startsWith('SELECT') ||
-          line.startsWith('DO') ||
-          line.match(/^[A-Z]{3,10}\s+PGM/i) !== null) {
-        return i - 1;
+      // Count consecutive DCL lines
+      if (line.startsWith('DCL')) {
+        consecutiveDclCount++;
+        lastDclLine = i;
+      } else if (consecutiveDclCount > 0) {
+        // End of DCL block when we hit a non-DCL line after at least one DCL
+        return lastDclLine;
       }
     }
     
+    return lastDclLine > startLine ? lastDclLine : lines - 1;
+  }
+
+  private isDoStart(text: string): boolean {
+    const upper = text.toUpperCase();
+    const keywordText = upper.replace(/^\d*\s*/, '');
+    return keywordText.startsWith('DO') && !keywordText.startsWith('/*') && !keywordText.startsWith('*');
+  }
+
+  private isElseDoStart(text: string): boolean {
+    const upper = text.toUpperCase();
+    const keywordText = upper.replace(/^\d*\s*/, '');
+    return keywordText.includes('ELSE(DO)') && !keywordText.startsWith('/*') && !keywordText.startsWith('*');
+  }
+
+  private findDoEnd(document: vscode.TextDocument, startLine: number, lines: number): number {
+    let doDepth = 1;
+
+    for (let i = startLine + 1; i < lines; i++) {
+      const line = document.lineAt(i).text.trim().toUpperCase();
+      const keywordText = line.replace(/^\d*\s*/, '');
+
+      if (keywordText.match(/^DO\s/i) || keywordText.includes('THEN(DO)') || keywordText.includes('ELSE(DO)')) {
+        doDepth++;
+      }
+
+      if (keywordText.startsWith('ENDDO') || keywordText.startsWith('END DO')) {
+        doDepth--;
+        if (doDepth === 0) {
+          return i;
+        }
+      }
+    }
+
     return lines - 1;
   }
 }

@@ -2,8 +2,9 @@
   "name": "ibmi-source-fold",
   "displayName": "IBMi Source Fold",
   "description": "Code folding support for IBMi languages (RPGLE, CLLE, DDS, etc.)",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "publisher": "zhuojia-he",
+  "main": "./out/extension.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/hezjia/ibmi-source-fold"
@@ -11,6 +12,14 @@
   "engines": {
     "vscode": "^1.75.0"
   },
+  "activationEvents": [
+    "onLanguage:rpgle",
+    "onLanguage:RPGLE",
+    "onLanguage:sqlrpgle",
+    "onLanguage:SQLRPGLE",
+    "onLanguage:clle",
+    "onLanguage:rpgleinc"
+  ],
   "categories": [
     "Programming Languages"
   ],
@@ -18,21 +27,42 @@
     "languages": [
       {
         "id": "rpgle",
-        "aliases": ["RPGLE", "RPG Free", "SQLRPGLE"],
-        "extensions": [".rpgle", ".sqlrpgle", ".rpgleinc"],
+        "aliases": ["RPGLE", "RPG Free"],
+        "extensions": [".rpgle", ".rpgleinc"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "sqlrpgle",
+        "aliases": ["SQLRPGLE"],
+        "extensions": [".sqlrpgle"],
         "configuration": "./language-configuration.json"
       },
       {
         "id": "clle",
         "aliases": ["CLLE", "Control Language"],
-        "extensions": [".clle", ".cl", ".clp"],
+        "extensions": [".clle"],
         "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rpgle",
+        "scopeName": "source.rpgle",
+        "path": "syntaxes/rpgle.tmLanguage.json"
       },
       {
-        "id": "dds",
-        "aliases": ["DDS", "Data Description Specifications"],
-        "extensions": [".dspf", ".prtf", ".pf", ".lf", ".dds"],
-        "configuration": "./language-configuration.json"
+        "language": "sqlrpgle",
+        "scopeName": "source.rpgle",
+        "path": "syntaxes/rpgle.tmLanguage.json"
+      },
+      {
+        "language": "clle",
+        "scopeName": "source.clle",
+        "path": "syntaxes/clle.tmLanguage.json"
+      },
+      {
+        "scopeName": "source.dds",
+        "path": "syntaxes/dds.tmLanguage.json"
       }
     ],
     "configuration": {
@@ -56,7 +86,7 @@
         },
         "ibmiSourceFold.enableIfGroupFolding": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "Enable folding of IF/ENDIF groups"
         },
         "ibmiSourceFold.enableDspfRecordFolding": {
