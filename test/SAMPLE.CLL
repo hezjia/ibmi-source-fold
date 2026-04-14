@@ -1,0 +1,50 @@
+/* ================================================================== */
+/*  SAMPLECL.CLP                                                      */
+/*  Sample CL program for testing code folding                         */
+/* ================================================================== */
+
+             PGM        PARM(&INFILE &OUTFILE)
+
+/* Declare Variables */
+             DCL        VAR(&INFILE) TYPE(*CHAR) LEN(255)
+             DCL        VAR(&OUTFILE) TYPE(*CHAR) LEN(255)
+             DCL        VAR(&INFILEQ) TYPE(*QCHAR) LEN(255)
+             DCL        VAR(&COUNTER) TYPE(*DEC) LEN(10 0)
+             DCL        VAR(&STATUS) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&MSG) TYPE(*CHAR) LEN(100)
+
+/* Declare File Variables */
+             DCL        VAR(&FILEDS) TYPE(*CHAR) LEN(50)
+             DCL        VAR(&FORMAT) TYPE(*CHAR) LEN(10)
+
+/* Main Processing */
+             CHGVAR     VAR(&COUNTER) VALUE(0)
+             CHGVAR     VAR(&STATUS) VALUE('STARTED')
+
+             IF         COND(&INFILE *EQ ' ') THEN(DO)
+               SNDPGMMSG  MSG('Input file not specified')
+               RETURN
+             ENDDO
+
+             IF         COND(&OUTFILE *EQ ' ') THEN(DO)
+               SNDPGMMSG  MSG('Output file not specified')
+               RETURN
+             ENDDO
+
+             SELECT
+               WHEN      (&STATUS = 'STARTED') THEN(DO)
+                 CHGVAR     VAR(&STATUS) VALUE('PROCESSING')
+                 CALL       PGM(PROCESSOR) PARM(&INFILE &OUTFILE)
+               ENDDO
+               WHEN      (&STATUS = 'PROCESSING') THEN(DO)
+                 RTVMSG     MSGID(CPF9898) MSGF(QCPFMSG) MSGDTA(&MSG)
+                 SNDPGMMSG  MSG(&MSG)
+               ENDDO
+               OTHER
+                 CHGVAR     VAR(&STATUS) VALUE('ERROR')
+             ENDSELECT
+
+/* Cleanup */
+ EndPGM:
+             SNDPGMMSG  MSG('Program completed')
+             ENDPGM
