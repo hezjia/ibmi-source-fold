@@ -1,8 +1,8 @@
 {
   "name": "ibmi-source-fold",
   "displayName": "IBMi Source Fold",
-  "description": "Code folding support for IBMi languages (RPGLE, CLLE, DDS, etc.)",
-  "version": "0.0.3",
+  "description": "Enhanced code folding support for IBM i languages (RPGLE, CLLE, DDS, etc.)",
+  "version": "0.0.9",
   "publisher": "zhuojia-he",
   "main": "./out/extension.js",
   "repository": {
@@ -14,11 +14,14 @@
   },
   "activationEvents": [
     "onLanguage:rpgle",
-    "onLanguage:RPGLE",
     "onLanguage:sqlrpgle",
-    "onLanguage:SQLRPGLE",
+    "onLanguage:rpg",
     "onLanguage:clle",
-    "onLanguage:rpgleinc"
+    "onLanguage:clp",
+    "onLanguage:dspf",
+    "onLanguage:prtf",
+    "onLanguage:pf",
+    "onLanguage:lf"
   ],
   "categories": [
     "Programming Languages"
@@ -38,9 +41,45 @@
         "configuration": "./language-configuration.json"
       },
       {
+        "id": "rpg",
+        "aliases": ["RPG", "RPG Fixed"],
+        "extensions": [".rpg"],
+        "configuration": "./language-configuration.json"
+      },
+      {
         "id": "clle",
         "aliases": ["CLLE", "Control Language"],
         "extensions": [".clle"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "clp",
+        "aliases": ["CLP", "CL Program"],
+        "extensions": [".clp"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "dspf",
+        "aliases": ["DSPF", "Display File"],
+        "extensions": [".dspf"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "prtf",
+        "aliases": ["PRTF", "Printer File"],
+        "extensions": [".prtf"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "pf",
+        "aliases": ["PF", "Physical File"],
+        "extensions": [".pf"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "lf",
+        "aliases": ["LF", "Logical File"],
+        "extensions": [".lf"],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -56,13 +95,51 @@
         "path": "syntaxes/rpgle.tmLanguage.json"
       },
       {
+        "language": "rpg",
+        "scopeName": "source.rpgle",
+        "path": "syntaxes/rpgle.tmLanguage.json"
+      },
+      {
         "language": "clle",
         "scopeName": "source.clle",
         "path": "syntaxes/clle.tmLanguage.json"
       },
       {
+        "language": "clp",
+        "scopeName": "source.clle",
+        "path": "syntaxes/clle.tmLanguage.json"
+      },
+      {
+        "language": "dspf",
         "scopeName": "source.dds",
         "path": "syntaxes/dds.tmLanguage.json"
+      },
+      {
+        "language": "prtf",
+        "scopeName": "source.dds",
+        "path": "syntaxes/dds.tmLanguage.json"
+      },
+      {
+        "language": "pf",
+        "scopeName": "source.dds",
+        "path": "syntaxes/dds.tmLanguage.json"
+      },
+      {
+        "language": "lf",
+        "scopeName": "source.dds",
+        "path": "syntaxes/dds.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "ibmiSourceFold.toggleDebugMode",
+        "title": "IBMi Source Fold: Toggle Debug Mode",
+        "category": "IBMi Source Fold"
+      },
+      {
+        "command": "ibmiSourceFold.showOutput",
+        "title": "IBMi Source Fold: Show Output",
+        "category": "IBMi Source Fold"
       }
     ],
     "configuration": {
@@ -93,6 +170,16 @@
           "type": "boolean",
           "default": true,
           "description": "Enable folding of DDS record formats"
+        },
+        "ibmiSourceFold.enableIndentGuide": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show visual | indent guides for nested code blocks in RPGLE (browsing mode only)"
+        },
+        "ibmiSourceFold.debugMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable debug mode to see detailed logs in the Output panel (view > Output > IBMi Source Fold)"
         }
       }
     }

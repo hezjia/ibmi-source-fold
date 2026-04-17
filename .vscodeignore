@@ -2,6 +2,8 @@
 .vscode-test/**
 src/**
 out/test/**
+test/**
+.workbuddy/**
 *.ts
 *.map
 tsconfig.json
@@ -9,3 +11,4 @@ node_modules/**
 .git/**
 **/node_modules/**
 **/.DS_Store
+*.vsix

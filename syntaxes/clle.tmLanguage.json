@@ -1,6 +1,7 @@
 {
   "name": "CLLE",
   "scopeName": "source.clle",
+  "fileTypes": ["clle", "clp"],
   "patterns": [
     {
       "include": "#comments"
@@ -100,10 +101,5 @@
         }
       ]
     }
-  },
-  "fileTypes": [
-    ".clle",
-    ".cl",
-    ".clp"
-  ]
+  }
 }

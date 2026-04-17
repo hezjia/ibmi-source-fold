@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { outputChannel, debugLog } from '../outputChannel';
 
 export class DdsFoldingProvider implements vscode.FoldingRangeProvider {
   provideFoldingRanges(
@@ -12,6 +13,8 @@ export class DdsFoldingProvider implements vscode.FoldingRangeProvider {
     const config = vscode.workspace.getConfiguration('ibmiSourceFold');
     const enableCommentFolding = config.get<boolean>('enableCommentFolding', true);
     const enableRecordFolding = config.get<boolean>('enableDspfRecordFolding', true);
+
+    debugLog(`[DDS] Processing document: ${document.uri.fsPath}, total lines: ${lines}`);
 
     for (let i = 0; i < lines; i++) {
       const line = document.lineAt(i);
@@ -43,6 +46,7 @@ export class DdsFoldingProvider implements vscode.FoldingRangeProvider {
       }
     }
 
+    debugLog(`[DDS] Total folding ranges created: ${foldingRanges.length}`);
     return foldingRanges;
   }
 

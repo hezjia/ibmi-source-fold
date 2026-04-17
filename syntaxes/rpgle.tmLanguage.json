@@ -1,7 +1,7 @@
 {
   "name": "RPGLE",
   "scopeName": "source.rpgle",
-  "fileTypes": ["rpgle", "sqlrpgle", "rpgleinc", "RPGLE", "SQLRPGLE"],
+  "fileTypes": ["rpgle", "rpgleinc", "sqlrpgle", "rpg"],
   "patterns": [
     {
       "name": "comment.block.rpgle",

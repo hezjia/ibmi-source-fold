@@ -1,0 +1,88 @@
+/* CLLE Fixed Format Test - 12 Digit Sequence Numbers
+ * Column positions: 1-12(seq#), 13(blank), 14-80(statement)
+ * IBM CLLE spec: statement starts at column 8 (after removing 12-digit prefix) */
+
+
+
+000000000100             PGM
+
+
+
+000000000200             DCL        VAR(&MSG) TYPE(*CHAR) LEN(50)
+
+
+
+000000000300             DCL        VAR(&COUNTER) TYPE(*DEC) LEN(10 0)
+
+
+
+/* Bug 1 Test: Line with inline comment before IF keyword - should fold */
+000000000400 /*test*/    IF         COND(&MSG *NE ' ') THEN(DO)
+
+
+
+000000000500               SNDPGMMSG  MSG(&MSG) TOPGMQ(*PRV)
+
+
+
+000000000600             ENDDO
+
+
+
+/* Bug 1 Test: Pure comment block with numeric prefix - should fold as comment */
+000000000610 /* This is a block comment */
+000000000620 /* It spans multiple lines  */
+000000000630 /* End of comment block     */
+
+
+
+/* Bug 2 Test: IF THEN(CMD) - no DO, should NOT generate a folding region */
+000000000640             IF         COND(&MSG *NE ' ') THEN(SNDPGMMSG MSG(&MSG))
+
+
+
+000000000700             SELECT
+
+
+
+000000000800               WHEN      (&COUNTER > 0) THEN(DO)
+
+
+
+000000000900                 CHGVAR     VAR(&MSG) VALUE('POSITIVE')
+
+
+
+000000001000               ENDDO
+
+
+
+000000001100               OTHER
+
+
+
+000000001200                 CHGVAR     VAR(&MSG) VALUE('ZERO')
+
+
+
+000000001300             ENDSELECT
+
+
+
+000000001400             DO         UNTIL(&COUNTER = 0)
+
+
+
+000000001500               CHGVAR     VAR(&COUNTER) VALUE(&COUNTER - 1)
+
+
+
+000000001600             ENDDO
+
+
+
+000000001700             RETURN
+
+
+
+000000001800             ENDPGM

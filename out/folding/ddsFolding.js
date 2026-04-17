@@ -35,6 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DdsFoldingProvider = void 0;
 const vscode = __importStar(require("vscode"));
+const outputChannel_1 = require("../outputChannel");
 class DdsFoldingProvider {
     provideFoldingRanges(document, context, token) {
         const foldingRanges = [];
@@ -42,6 +43,7 @@ class DdsFoldingProvider {
         const config = vscode.workspace.getConfiguration('ibmiSourceFold');
         const enableCommentFolding = config.get('enableCommentFolding', true);
         const enableRecordFolding = config.get('enableDspfRecordFolding', true);
+        (0, outputChannel_1.debugLog)(`[DDS] Processing document: ${document.uri.fsPath}, total lines: ${lines}`);
         for (let i = 0; i < lines; i++) {
             const line = document.lineAt(i);
             const text = line.text;
@@ -68,6 +70,7 @@ class DdsFoldingProvider {
                 }
             }
         }
+        (0, outputChannel_1.debugLog)(`[DDS] Total folding ranges created: ${foldingRanges.length}`);
         return foldingRanges;
     }
     isCommentLine(text) {

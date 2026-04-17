@@ -49,7 +49,7 @@
          return;
        endif;
 
-       Select;
+xxxxx  Select;
          When p_Mode.mode = 'READ';
            dataBuffer = ReadData(handle);
          When p_Mode.mode = 'WRITE';
